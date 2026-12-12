@@ -1032,7 +1032,8 @@
       'Ver.3.0　クラウド同期に対応：開くと最新のデータを読み込み、保存すると自動でクラウドに送られ、全端末で同じデータを共有',
       'Ver.3.1　書き出し/読み込みを編集設定へ集約・同期ボタンをヘッダーの↻に集約しログイン中の名前を表示・管理者/メンバー枠を開閉式に・画面ごとの入室制限を追加',
       'Ver.3.2　設定の×で元の画面に戻るよう修正（未ログイン時にログイン画面が出る不具合）・パスワードが必要なタブに🔑表示・入室できないタブを暗く表示・全画面が制限されたメンバー向けの案内画面を追加',
-      'Ver.3.3　同点順位調整の増殖バグを修正し☰からのみ並び替え可能に・🔑表示を編集タブと編集設定に限定・スケジュールの延期と削除の位置を入替・累計トップは1人のみ表示・カレンダーに前月／次月ボタンを追加・年間ランキングに評価スコア（ベイズ平均）を導入'
+      'Ver.3.3　同点順位調整の増殖バグを修正し☰からのみ並び替え可能に・🔑表示を編集タブと編集設定に限定・スケジュールの延期と削除の位置を入替・累計トップは1人のみ表示・カレンダーに前月／次月ボタンを追加・年間ランキングに評価スコア（ベイズ平均）を導入',
+      'Ver.3.4　ホーム「今週の記録」のトップの名前が同点順位調整後の1位を反映するよう修正'
     ];
     function ensureChangelog() {
       const verNum = v => parseFloat(String(v).replace(/^Ver\./, '')) || 0;
@@ -2644,8 +2645,13 @@
         const maxQ = latest.isSpecial ? 10 : 5;
         const perfectCount = weekScores.filter(s => s.correct === maxQ).length;
         const avgRate = participants ? (weekScores.reduce((sum,s) => sum + s.correct / maxQ, 0) / participants * 100) : 0;
+        // トップは同点順位調整後の1位（weeklyRanks）を優先する。
+        // 順位データが無い回だけ、ポイント最大の人で代用する
+        const weekRanks = (data.weeklyRanks && data.weeklyRanks[latest.id]) || [];
+        const rankTop = [...weekRanks].sort((a,b) => a.rank - b.rank)[0];
         const weekTop = [...weekScores].sort((a,b) => b.points - a.points)[0];
-        const topName = weekTop ? (data.participants.find(p => p.id === weekTop.participantId)?.name || '-') : '-';
+        const topPid = rankTop ? rankTop.participantId : (weekTop ? weekTop.participantId : null);
+        const topName = topPid ? (data.participants.find(p => p.id === topPid)?.name || '-') : '-';
 
         document.getElementById('home-stats-week').innerHTML = `
           <div class="stat-card"><div class="value">${participants}</div><div class="label">参加者数</div></div>
