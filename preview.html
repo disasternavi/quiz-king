@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" id="themeColorMeta" content="#0d0d0d">
   <title>クイズ王【個人成績管理】</title>
   <style>
     :root {
@@ -289,7 +290,7 @@
       position: fixed; bottom: calc(28px + var(--safe-bottom)); left: 50%;
       transform: translateX(-50%) translateY(50px);
       background: #333; color: #fff; padding: 10px 18px; border-radius: 20px;
-      font-size: .86rem; z-index: 300; opacity: 0; transition: all .25s; white-space: nowrap;
+      font-size: .86rem; z-index: 300; opacity: 0; transition: opacity .25s cubic-bezier(.23,1,.32,1), transform .25s cubic-bezier(.23,1,.32,1); white-space: nowrap;
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
@@ -436,7 +437,9 @@ body{overscroll-behavior:none}
 button,a,[role="button"]{touch-action:manipulation}
 button:active,a:active{transform:scale(.97)}
 button,a{transition:transform .12s cubic-bezier(.23,1,.32,1)}
-@media (hover:none){*:hover{transition:none}}
+input,select,textarea{font-size:16px}
+.p-card,tr[onclick],div[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.p-card:active,tr[onclick]:active,div[onclick]:active{opacity:.65}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -1047,7 +1050,7 @@ button,a{transition:transform .12s cubic-bezier(.23,1,.32,1)}
       'Ver.3.2　設定の×で元の画面に戻るよう修正（未ログイン時にログイン画面が出る不具合）・パスワードが必要なタブに🔑表示・入室できないタブを暗く表示・全画面が制限されたメンバー向けの案内画面を追加',
       'Ver.3.3　同点順位調整の増殖バグを修正し☰からのみ並び替え可能に・🔑表示を編集タブと編集設定に限定・スケジュールの延期と削除の位置を入替・累計トップは1人のみ表示・カレンダーに前月／次月ボタンを追加・年間ランキングに評価スコア（ベイズ平均）を導入',
       'Ver.3.4　ホーム「今週の記録」のトップの名前が同点順位調整後の1位を反映するよう修正',
-      'Ver.3.5　スマホでURLバーやノッチ・ホームバーに内容が被らないよう画面の高さと余白を調整'
+      'Ver.3.5　スマホでURLバーやノッチ・ホームバーに内容が被らないよう画面の高さと余白を調整。タップの沈む感触・入力時の勝手な拡大防止・ステータスバーの色も整えた'
     ];
     function ensureChangelog() {
       const verNum = v => parseFloat(String(v).replace(/^Ver\./, '')) || 0;
@@ -1116,6 +1119,7 @@ button,a{transition:transform .12s cubic-bezier(.23,1,.32,1)}
     // ========== Theme / Accent ==========
     function setTheme(theme) {
       document.body.setAttribute('data-theme', theme);
+      var tc=document.getElementById('themeColorMeta'); if(tc) tc.setAttribute('content', theme === 'light' ? '#f2f2f7' : '#0d0d0d');
       document.getElementById('theme-dark')?.classList.toggle('active', theme === 'dark');
       document.getElementById('theme-light')?.classList.toggle('active', theme === 'light');
       store.set('navic_theme', theme);
